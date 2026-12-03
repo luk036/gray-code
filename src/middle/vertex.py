@@ -15,6 +15,51 @@ class Vertex:
         >>> v = Vertex([1, 0, 1, 0, 1])
         >>> v.get_bits()
         [1, 0, 1, 0, 1]
+        >>> v[0], v.size(), v.bits
+        (1, 5, [1, 0, 1, 0, 1])
+        >>> v[1] = 1
+        >>> v.flip_bit(2)
+        >>> v.get_bits()
+        [1, 1, 0, 0, 1]
+        >>> v.is_first_vertex()
+        True
+        >>> v.is_last_vertex() is None
+        True
+        >>> v.to_first_vertex() is None
+        True
+        >>> v.to_last_vertex() is None
+        True
+        >>> v.compute_flip_seq_0([0, 1], False) is None
+        True
+        >>> v.compute_flip_seq_1([0, 1]) is None
+        True
+
+        Reverse/invert ignores the final bit:
+
+        >>> w = Vertex([1, 0, 1, 1, 0])
+        >>> w.rev_inv()
+        >>> w.get_bits()
+        [0, 0, 1, 0, 0]
+
+        Equality, inequality and representation:
+
+        >>> Vertex([1, 0, 1, 0, 1]) == Vertex([1, 0, 1, 0, 1])
+        True
+        >>> Vertex([1, 0, 1, 0, 1]) != Vertex([1, 1, 1, 0, 1])
+        True
+        >>> Vertex([1, 0, 1, 0, 1]).__eq__(42) is NotImplemented
+        True
+        >>> repr(Vertex([1, 0, 1, 0, 1]))
+        'Vertex([1, 0, 1, 0, 1])'
+
+        The path helpers are placeholders in this port:
+
+        >>> v.skip_to_first_vertex()
+        0
+        >>> v.flip_last_and_skip_to_start()
+        0
+        >>> v.get_bits()
+        [1, 1, 0, 0, 0]
     """
 
     def __init__(self, x: List[int]) -> None:

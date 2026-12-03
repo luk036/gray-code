@@ -4,6 +4,72 @@ from typing import Callable, List, Optional, Tuple
 
 
 class Vertex:
+    """A middle-level bitstring with flip-sequence helpers.
+
+    Examples:
+        >>> v = Vertex([1, 0, 1, 0, 1])
+        >>> str(v), len(v), v[0], v[1]
+        ('10101', 5, 1, 0)
+        >>> v[1] = 1
+        >>> v.bits
+        [1, 1, 1, 0, 1]
+        >>> v == Vertex([1, 1, 1, 0, 1])
+        True
+        >>> v.__eq__(42) is NotImplemented
+        True
+
+        >>> v = Vertex([1, 0, 1, 0, 1])
+        >>> v.count_ones(), v.count_flaws()
+        (2, 0)
+        >>> v.is_first_vertex(), v.is_last_vertex()
+        (True, False)
+        >>> v.first_dive(), v.first_touchdown(0)
+        (-1, 1)
+        >>> len(v.steps_height())
+        4
+        >>> [len(s) for s in Vertex([0, 1, 1, 0, 1]).steps_height()]
+        [1, 1, 1, 1]
+
+        Reverse/invert acts on every bit except the last:
+
+        >>> w = Vertex([1, 0, 1, 1, 0])
+        >>> w.rev_inv()
+        >>> w.bits
+        [0, 0, 1, 0, 0]
+
+        First/last conversions and flip sequences:
+
+        >>> a = Vertex([1, 0, 1, 0, 1])
+        >>> a.to_first_vertex()
+        0
+        >>> a.bits
+        [1, 0, 1, 0, 1]
+        >>> b = Vertex([1, 0, 1, 0, 1])
+        >>> b.to_last_vertex()
+        2
+        >>> b.bits
+        [0, 1, 1, 0, 1]
+        >>> b.is_last_vertex()
+        True
+        >>> c = Vertex([1, 0, 1, 1, 0])
+        >>> c.to_first_vertex()
+        5
+        >>> c.bits
+        [1, 1, 0, 0, 0]
+        >>> d = Vertex([1, 0, 1, 1, 0])
+        >>> d.to_last_vertex()
+        1
+        >>> d.is_last_vertex()
+        True
+
+        >>> Vertex([1, 0, 1, 0, 1]).compute_flip_seq_0(False)
+        [1, 0]
+        >>> Vertex([1, 0, 1, 0, 1]).compute_flip_seq_0(True)
+        [3, 0, 1, 2, 0, 1]
+        >>> Vertex([0, 1, 1, 0, 1]).compute_flip_seq_1()
+        [1, 0, 2, 1, 3, 0]
+    """
+
     def __init__(self, x: List[int]):
         assert len(x) % 2 == 1
         assert len(x) >= 3
@@ -300,6 +366,80 @@ class Vertex:
 
 
 class Tree:
+    """A rooted binary tree decoded from a middle-level bitstring.
+
+    Examples:
+        >>> tree = Tree(Vertex([1, 0, 1, 0, 1]))
+        >>> tree.root, tree.num_vertices
+        (0, 3)
+        >>> tree.children, tree.parent
+        ([[1, 2], [], []], [0, 0, 0])
+        >>> [tree.deg(i) for i in range(3)]
+        [2, 1, 1]
+        >>> tree.compute_center()
+        (0, -1)
+        >>> tree.is_tau_preimage(), tree.is_tau_image(), tree.is_star()
+        (False, True, True)
+        >>> Tree(Vertex([1, 0, 1])).is_tau_preimage()
+        False
+        >>> tree.to_bitstring()
+        [1, 0, 1, 0]
+        >>> tree.min_string_rotation([1, 0, 1, 0, 1])
+        1
+        >>> tree.has_thin_leaf(), [tree.count_pending_edges(i) for i in range(3)]
+        (True, [2, 0, 0])
+        >>> tree.is_light_dumbbell(), tree.is_thin_leaf(0)
+        (False, False)
+        >>> tree.is_flip_tree_tau()
+        False
+
+        The tau transformations move the leftmost leaf:
+
+        >>> tree = Tree(Vertex([1, 1, 0, 0, 1]))
+        >>> tree.is_tau_preimage(), tree.is_tau_image()
+        (True, False)
+        >>> tree.tau()
+        >>> tree.children
+        [[2, 1], [], []]
+
+        >>> tree = Tree(Vertex([1, 0, 1, 0, 1]))
+        >>> tree.tau_inverse()
+        >>> tree.children
+        [[2], [], [1]]
+
+        Moving, rotating and canonicalising update the tree in place:
+
+        >>> tree = Tree(Vertex([1, 1, 0, 0, 1]))
+        >>> tree.move_leaf(2, 0, 0)
+        >>> tree.children, tree.parent
+        ([[2, 1], [], []], [0, 0, 0])
+
+        >>> tree = Tree(Vertex([1, 0, 1, 0, 1]))
+        >>> tree.rotate()
+        >>> tree.root, tree.children, tree.parent
+        (1, [[2], [0], []], [1, 0, 0])
+        >>> tree.rotate_to_vertex(0)
+        >>> tree.root
+        0
+        >>> tree.rotate_children(1)
+        >>> tree.children
+        [[1, 2], [], []]
+
+        >>> tree = Tree(Vertex([1, 0, 1, 0, 1]))
+        >>> tree.flip_tree()
+        False
+
+        >>> tree = Tree(Vertex([1, 1, 1, 0, 0, 0, 1]))
+        >>> tree.root_canonically()
+        >>> tree.to_bitstring()
+        [1, 1, 0, 0, 1, 0]
+        >>> Tree(Vertex([1, 0, 1, 0, 1])).root_canonically()
+        >>> tree = Tree(Vertex([1, 0, 1, 1, 0, 0, 1]))
+        >>> tree.root_canonically()
+        >>> tree.to_bitstring()
+        [1, 1, 0, 0, 1, 0]
+    """
+
     def __init__(self, x: Vertex) -> None:
         xv = x.bits.copy()
         assert len(xv) % 2 == 1
@@ -584,6 +724,14 @@ class Tree:
 
 
 def bitstrings_less_than(x: List[int], y: List[int], length: int) -> bool:
+    """Return whether the first *length* bits of ``x`` sort before ``y``.
+
+    Examples:
+        >>> bitstrings_less_than([0, 1, 0], [0, 1, 1], 3)
+        True
+        >>> bitstrings_less_than([0, 1, 1], [0, 1, 0], 3)
+        False
+    """
     for i in range(length):
         if x[i] < y[i]:
             return True
@@ -593,10 +741,52 @@ def bitstrings_less_than(x: List[int], y: List[int], length: int) -> bool:
 
 
 def bitstrings_equal(x: List[int], y: List[int], length: int) -> bool:
+    """Return whether the first *length* bits of ``x`` and ``y`` agree.
+
+    Examples:
+        >>> bitstrings_equal([0, 1, 0], [0, 1, 0], 3)
+        True
+        >>> bitstrings_equal([0, 1, 0], [0, 1, 1], 3)
+        False
+    """
     return all(x[i] == y[i] for i in range(length))
 
 
 class HamCycle:
+    """Generate a middle-level Gray code by walking flip sequences.
+
+    Examples:
+        >>> visited = []
+        >>> cycle = HamCycle(
+        ...     Vertex([1, 0, 1, 0, 1]),
+        ...     3,
+        ...     lambda bits, i: visited.append((list(bits), i)),
+        ... )
+        >>> cycle.length_
+        3
+        >>> len(visited)
+        3
+
+        A vertex that needs a nonzero skip offset is transformed first:
+
+        >>> skipped = []
+        >>> cycle = HamCycle(
+        ...     Vertex([1, 0, 1, 1, 0]),
+        ...     3,
+        ...     lambda bits, i: skipped.append((list(bits), i)),
+        ... )
+        >>> cycle.length_
+        3
+        >>> len(skipped)
+        3
+
+        ``flip_seq`` stops immediately on the final path:
+
+        >>> cycle = HamCycle(Vertex([1, 0, 1, 0, 1]), 3, lambda bits, i: None)
+        >>> cycle.flip_seq([0], 0, True, lambda bits, i: None)
+        True
+    """
+
     def __init__(
         self, x: Vertex, limit: int, visit_f: Callable[[List[int], int], None]
     ):
@@ -692,6 +882,16 @@ class HamCycle:
 
 
 def help() -> None:
+    """Print the command-line usage summary.
+
+    Examples:
+        >>> import contextlib
+        >>> import io
+        >>> with contextlib.redirect_stdout(io.StringIO()) as out:
+        ...     help()
+        >>> "./middle [options]" in out.getvalue()
+        True
+    """
     print(
         """./middle [options]  compute middle levels Gray code from [Muetze,Nummenpalo]
 -h                  display this help
@@ -709,10 +909,30 @@ examples:  ./middle -n2
 
 
 def opt_n_missing() -> None:
+    """Report a missing ``-n`` option.
+
+    Examples:
+        >>> import contextlib
+        >>> import io
+        >>> with contextlib.redirect_stderr(io.StringIO()) as err:
+        ...     opt_n_missing()
+        >>> "option -n" in err.getvalue()
+        True
+    """
     print("option -n is mandatory and must come before -v", file=sys.stderr)
 
 
 def opt_v_error() -> None:
+    """Report an invalid ``-v`` bitstring.
+
+    Examples:
+        >>> import contextlib
+        >>> import io
+        >>> with contextlib.redirect_stderr(io.StringIO()) as err:
+        ...     opt_v_error()
+        >>> "option -v" in err.getvalue()
+        True
+    """
     print(
         "option -v must be followed by a bitstring of length 2n+1 with weight n or n+1",
         file=sys.stderr,
@@ -720,6 +940,12 @@ def opt_v_error() -> None:
 
 
 def visit_f_empty(y: List[int], i: int) -> None:
+    """Visitor that discards every visited vertex.
+
+    Examples:
+        >>> visit_f_empty([1, 0], 2) is None
+        True
+    """
     pass
 
 
@@ -727,10 +953,54 @@ flip_seq_ = []
 
 
 def visit_f_log(y: List[int], i: int) -> None:
+    """Visitor that records each flipped bit position.
+
+    Examples:
+        >>> flip_seq_.clear()
+        >>> visit_f_log([1, 0], 2)
+        >>> flip_seq_
+        [2]
+    """
     flip_seq_.append(i)
 
 
 def main() -> None:
+    """Command-line entry point for the middle-level Gray code generator.
+
+    Examples:
+        >>> import contextlib
+        >>> import io
+        >>> import sys
+        >>> from unittest.mock import patch
+        >>> def _run(*args):
+        ...     with patch.object(sys, "argv", ["middle", *args]):
+        ...         with contextlib.redirect_stdout(io.StringIO()):
+        ...             with contextlib.redirect_stderr(io.StringIO()):
+        ...                 try:
+        ...                     main()
+        ...                 except SystemExit as exc:
+        ...                     return exc.code
+        ...     return 0
+        >>> cases = [
+        ...     ("-n", "2", "-l", "3"),
+        ...     ("-n", "2", "-v", "10101", "-l", "2"),
+        ...     ("-n", "2", "-p", "1", "-l", "2"),
+        ...     ("-n", "2", "-s", "0", "-l", "2"),
+        ...     ("-h",),
+        ...     ("-n", "0"),
+        ...     ("-v", "10101"),
+        ...     ("-n", "2", "-l", "-2"),
+        ...     ("-n", "2", "-v", "11111"),
+        ...     ("-z",),
+        ...     ("-n", "2", "-s", "x"),
+        ...     ("-n", "2", "-p", "x"),
+        ...     ("-n", "2", "-v", "1010"),
+        ...     ("-n", "2", "-v", "11110"),
+        ...     ("-n", "2", "-l", "0"),
+        ... ]
+        >>> [_run(*args) for args in cases]
+        [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
+    """
     try:
         opts, args = getopt.getopt(sys.argv[1:], "hn:l:v:s:p:")
     except getopt.GetoptError as err:

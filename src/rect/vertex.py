@@ -40,6 +40,28 @@ class Vertex:
         >>> vertex = Vertex()
         >>> vertex.type
         <VertexType.NONE: 'None'>
+
+        The remaining boundary combinations select the remaining types:
+
+        >>> vertex = Vertex()
+        >>> vertex.init(1, 2, 0, 3)
+        >>> vertex.type
+        <VertexType.TOP: 'Top'>
+
+        >>> vertex = Vertex()
+        >>> vertex.init(1, 0, 2, 3)
+        >>> vertex.type
+        <VertexType.LEFT: 'Left'>
+
+        >>> vertex = Vertex()
+        >>> vertex.init(1, 2, 3, 0)
+        >>> vertex.type
+        <VertexType.RIGHT: 'Right'>
+
+        >>> vertex = Vertex()
+        >>> vertex.init(1, 2, 3, 4)
+        >>> vertex.type
+        <VertexType.NONE: 'None'>
     """
 
     def __init__(self) -> None:

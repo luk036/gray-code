@@ -8,7 +8,14 @@ from .wall import Wall
 
 
 class RectangulationType(Enum):
-    """Enumeration for different types of rectangulations."""
+    """Enumeration for different types of rectangulations.
+
+    Examples:
+        >>> str(RectangulationType.GENERIC)
+        'Generic'
+        >>> str(RectangulationType.DIAGONAL)
+        'Diagonal'
+    """
 
     GENERIC = "Generic"
     BALANCED = "Balanced"
@@ -19,7 +26,14 @@ class RectangulationType(Enum):
 
 
 class RectangulationDirection(Enum):
-    """Enumeration for rectangulation directions."""
+    """Enumeration for rectangulation directions.
+
+    Examples:
+        >>> str(RectangulationDirection.LEFT)
+        'Left'
+        >>> str(RectangulationDirection.RIGHT)
+        'Right'
+    """
 
     LEFT = "Left"
     RIGHT = "Right"
@@ -30,7 +44,14 @@ class RectangulationDirection(Enum):
 
 
 class RectangulationPattern(Enum):
-    """Enumeration for rectangulation patterns."""
+    """Enumeration for rectangulation patterns.
+
+    Examples:
+        >>> str(RectangulationPattern.WMILL_CLOCKWISE)
+        'WMillClockwise'
+        >>> str(RectangulationPattern.HVERTICAL)
+        'HVertical'
+    """
 
     WMILL_CLOCKWISE = "WMillClockwise"
     WMILL_COUNTERCLOCKWISE = "WMillCounterclockwise"
@@ -62,6 +83,37 @@ class Rectangulation:
         walls: List of walls in the rectangulation.
         edges: List of edges in the rectangulation.
         rectangles: List of rectangles in the rectangulation.
+
+    Examples:
+        >>> rect = Rectangulation(2, RectangulationType.GENERIC, [])
+        >>> len(rect.directions), rect.directions[1]
+        (3, <RectangulationDirection.LEFT: 'Left'>)
+        >>> rect.sizes
+        [-1, 1, 2]
+        >>> rect.init([Vertex()], [Wall()], [Edge()], [Rectangle()])
+        >>> len(rect.vertices), len(rect.walls), len(rect.edges), len(rect.rectangles)
+        (1, 1, 1, 1)
+
+        ``print_data`` lists the edges; ``print_coordinates_generic`` walks
+        the western-side active vertices and computes their x coordinates:
+
+        >>> import contextlib
+        >>> import io
+        >>> with contextlib.redirect_stdout(io.StringIO()) as out:
+        ...     rect.print_data()
+        >>> "Edges:" in out.getvalue()
+        True
+        >>> vertex = Vertex()
+        >>> vertex.init(1, 2, 3, 0)  # RIGHT vertex
+        >>> rect.vertices = [vertex]
+        >>> rect.edges = [Edge(), Edge()]
+        >>> rect.print_coordinates_generic()
+
+        >>> vertex = Vertex()
+        >>> vertex.init(0, 1, 0, 8)  # CORNER vertex
+        >>> rect.vertices = [vertex]
+        >>> rect.edges = [Edge()]
+        >>> rect.print_coordinates_generic()
     """
 
     def __init__(

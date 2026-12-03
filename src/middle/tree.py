@@ -11,6 +11,12 @@ def bitstrings_less_than(x: List[int], y: List[int]) -> bool:
 
     Returns:
         True if x < y, False otherwise.
+
+    Examples:
+        >>> bitstrings_less_than([0, 1, 0], [0, 1, 1])
+        True
+        >>> bitstrings_less_than([0, 1, 1], [0, 1, 0])
+        False
     """
     return any(a < b for a, b in zip(x, y))
 
@@ -24,6 +30,12 @@ def bitstrings_equal(x: List[int], y: List[int]) -> bool:
 
     Returns:
         True if x == y, False otherwise.
+
+    Examples:
+        >>> bitstrings_equal([0, 1, 0], [0, 1, 0])
+        True
+        >>> bitstrings_equal([0, 1, 0], [0, 1, 1])
+        False
     """
     return all(a == b for a, b in zip(x, y))
 
@@ -45,6 +57,87 @@ class Tree:
         root: The index of the root vertex.
         children: A list of deques containing child indices for each vertex.
         parent: A list of parent indices for each vertex.
+
+    Examples:
+        >>> tree = Tree([1, 0, 1, 0, 1])
+        >>> tree.num_vertices, tree.root
+        (3, 0)
+        >>> [list(c) for c in tree.children]
+        [[1, 2], [], []]
+        >>> tree.deg(0), tree.deg(1)
+        (2, 1)
+        >>> tree.num_children(0), tree.ith_child(0, 0)
+        (2, 1)
+        >>> tree.is_tau_preimage(), tree.is_tau_image()
+        (False, True)
+        >>> tree.compute_center()
+        (0, None)
+        >>> Tree([1, 0, 1]).is_tau_preimage()
+        False
+        >>> Tree([1, 1, 1, 0, 0, 0, 1]).is_tau_preimage()
+        False
+
+        The tau transformations move the leftmost leaf:
+
+        >>> tree = Tree([1, 1, 0, 0, 1])
+        >>> tree.is_tau_preimage(), tree.is_tau_image()
+        (True, False)
+        >>> tree.tau()
+        >>> [list(c) for c in tree.children]
+        [[2, 1], [], []]
+
+        >>> tree = Tree([1, 0, 1, 0, 1])
+        >>> tree.tau_inverse()
+        >>> [list(c) for c in tree.children]
+        [[2], [], [1]]
+
+        Moving a leaf and rotating update the parent links:
+
+        >>> tree = Tree([1, 1, 0, 0, 1])
+        >>> tree.move_leaf(2, 0, 0)
+        >>> [list(c) for c in tree.children], tree.parent
+        ([[2, 1], [], []], [0, 0, 0])
+
+        >>> tree = Tree([1, 1, 0, 0, 1])
+        >>> tree.rotate()
+        >>> tree.root, [list(c) for c in tree.children]
+        (1, [[], [2, 1, 0], []])
+        >>> tree.rotate_to_vertex(0)
+        >>> tree.root
+        0
+
+        >>> tree = Tree([1, 0, 1, 1, 0, 0, 1])
+        >>> tree.rotate_children(1)
+        >>> [list(c) for c in tree.children]
+        [[2, 1], [], [3], []]
+        >>> tree.rotate_children_default()
+        >>> [list(c) for c in tree.children]
+        [[1, 2], [], [3], []]
+        >>> Tree([1]).rotate_children(1)  # empty root queue
+
+        A tau preimage is flipped only when the flip test passes (it is a
+        placeholder here, so it returns ``False``); a tau image is inverted:
+
+        >>> Tree([1, 1, 0, 0, 1]).flip_tree()
+        False
+        >>> Tree([1, 0, 1, 0, 1]).flip_tree()
+        True
+
+        Canonical rooting and the remaining helpers:
+
+        >>> tree = Tree([1, 1, 1, 0, 0, 0, 1])
+        >>> tree.root_canonically()
+        >>> tree.root
+        2
+        >>> Tree([1, 0, 1, 1, 0, 0, 1]).root_canonically()
+        >>> bits = [0] * 5
+        >>> tree5 = Tree([1, 0, 1, 0, 1])
+        >>> tree5.to_bitstring(bits)
+        >>> tree5.to_bitstring_rec(bits, 0, 0)
+        >>> bits
+        [0, 0, 0, 0, 0]
+        >>> tree5.min_string_rotation([1, 0, 1, 0, 1], 5)
+        0
     """
 
     def __init__(self, xv: List[int]) -> None:

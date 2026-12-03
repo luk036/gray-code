@@ -50,6 +50,14 @@ def fib(n: int) -> int:
 
     Returns:
       int: n-th Fibonacci number
+
+    Examples:
+        >>> fib(1), fib(2), fib(7)
+        (1, 1, 13)
+        >>> fib(0)
+        Traceback (most recent call last):
+            ...
+        AssertionError
     """
     assert n > 0
     a, b = 1, 1
@@ -73,6 +81,11 @@ def parse_args(args: list[str]) -> argparse.Namespace:
 
     Returns:
       :obj:`argparse.Namespace`: command line parameters namespace
+
+    Examples:
+        >>> args = parse_args(["-vv", "7"])
+        >>> args.n, args.loglevel
+        (7, 10)
     """
     parser = argparse.ArgumentParser(description="Just a Fibonacci demonstration")
     parser.add_argument(
@@ -121,6 +134,14 @@ def main(argv: list[str]) -> None:
     Args:
       argv (List[str]): command line parameters as list of strings
           (for example  ``["--verbose", "42"]``).
+
+    Examples:
+        >>> import contextlib
+        >>> import io
+        >>> with contextlib.redirect_stdout(io.StringIO()) as out:
+        ...     main(["7"])
+        >>> "The 7-th Fibonacci number is 13" in out.getvalue()
+        True
     """
     args = parse_args(argv)
     setup_logging(args.loglevel)

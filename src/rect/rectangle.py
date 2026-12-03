@@ -7,6 +7,14 @@ class Rectangle:
         neast (int): The northeast coordinate.
         swest (int): The southwest coordinate.
         seast (int): The southeast coordinate.
+
+    Examples:
+        >>> rect = Rectangle()
+        >>> rect.nwest, rect.neast, rect.swest, rect.seast
+        (0, 0, 0, 0)
+        >>> rect.init(10, 20, 30, 40)
+        >>> rect.neast, rect.seast, rect.swest, rect.nwest
+        (10, 20, 30, 40)
     """
 
     def __init__(self) -> None:

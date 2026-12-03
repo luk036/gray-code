@@ -17,6 +17,43 @@ class HamCycle:
         limit: The maximum length of the Hamiltonian cycle (-1 for unlimited).
         visit_f: A callback function called when visiting each vertex.
         length: The current length of the cycle.
+
+    Examples:
+        >>> v = Vertex([1, 0, 1, 0, 1])
+        >>> visited = []
+        >>> cycle = HamCycle(
+        ...     v, -1, lambda bits, i: visited.append((list(bits), i))
+        ... )
+        >>> cycle.get_length()
+        0
+        >>> cycle.compute_ham_cycle() is None
+        True
+        >>> cycle.flip_seq([0, 1], 0, False)
+        False
+        >>> cycle.get_length()
+        2
+
+        A finite limit terminates the flip sequence early:
+
+        >>> cycle = HamCycle(Vertex([1, 0, 1, 0, 1]), 1, lambda bits, i: None)
+        >>> cycle.flip_seq([0, 1], 0, False)
+        True
+        >>> cycle.get_length()
+        1
+
+        While approaching the start, bits are flipped without being visited:
+
+        >>> cycle = HamCycle(Vertex([1, 0, 1, 0, 1]), -1, lambda bits, i: None)
+        >>> cycle.flip_seq([0, 1], 1, False)
+        False
+        >>> cycle.get_length()
+        1
+
+        The final path stops before flipping anything:
+
+        >>> cycle = HamCycle(Vertex([1, 0, 1, 0, 1]), -1, lambda bits, i: None)
+        >>> cycle.flip_seq([0], 0, True)
+        True
     """
 
     def __init__(
